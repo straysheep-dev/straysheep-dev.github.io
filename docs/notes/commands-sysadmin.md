@@ -91,6 +91,37 @@ dpkg -L <pkg>      # List files installed to your system from package-name
 
 ```
 
+**Package Hold Commands**
+
+Pin all currently installed packages:
+
+```bash
+sudo apt-mark hold packer terraform vault consul nomad
+```
+
+!!! example "Package Signing Key Compromise"
+
+    On December 5th 2026, malicious activity was observed in Hashicorp's CI systems. Signing keys, among other credentials, were stolen. Pinning Linux packages and any plugins / dependencies was necessary while the incident was reviewed (particularly for auto-patching systems). For example, an adversary with said keys could push malicious installer files (which execute as root) or binaries when installed on Linux systems.
+
+    - [hcsec-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-8-2026/78844)
+    - [aikido IoCs](https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk)
+
+Remove the repo; the simplest and safest option:
+
+```bash
+sudo rm /etc/apt/sources.list.d/hashicorp*
+sudo rm /usr/share/keyrings/hashicorp*
+sudo rm /etc/apt/keyrings/hashicorp*
+```
+
+*Optional*: Pin preference priority; write this to `/etc/apt/preferences.d/hashicorp`. Note that this does not prevent the installation of packages, it just prefers those in other repos first if they exist.
+
+```txt
+Package: *
+Pin: origin apt.releases.hashicorp.com
+Pin-Priority: -1
+```
+
 **OS Major Version Upgrades**
 
 *Commands and detached systemd unit trick provided by Claude Sonnet 5.5*
