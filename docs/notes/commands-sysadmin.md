@@ -91,6 +91,16 @@ dpkg -L <pkg>      # List files installed to your system from package-name
 
 ```
 
+You can also examine what a deb package will do when you install it (the install scripts and configuration files) with:
+
+```bash
+# Credit to claude-sonnet-5-5 for suggesting this.
+apt-get download auditd
+dpkg-deb -e auditd_*.deb ctrl/  # Review postinstall scripting, these run as *root*.
+dpkg-deb -X auditd_*.deb root/  # Review the files to be installed.
+
+```
+
 **Package Hold Commands**
 
 Pin all currently installed packages:
