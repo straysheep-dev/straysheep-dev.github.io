@@ -1316,8 +1316,17 @@ Networking commands available to PowerShell, including both Windows and Linux ve
 
 Tests a TCP or UDP connection to a remote host:port. `ComputerName` can be an IP or hostname.
 
+!!! abstract "Diagnose Connectivity"
+
+	> The Test-NetConnection cmdlet displays diagnostic information for a connection. It supports ping test, TCP test, route tracing, and route selection diagnostics. Depending on the input parameters, the output can include the DNS lookup results, a list of IP interfaces, IPsec rules, route/source address selection results, and/or confirmation of connection establishment.
+
+	[Test-NetConnection Docs](https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection)
+
 ```powershell
+# Test connectivity to a port on a machine
 Test-NetConnection -ComputerName 1.1.1.1 -Port 853
+# Diagnose routing
+Test-NetConnection -ComputerName www.contoso.com -DiagnoseRouting -InformationLevel Detailed
 
 # Linux
 Test-Connection -ComputerName example.com -Port 443
