@@ -35,6 +35,13 @@ Both of the major platforms that specialize in data removal have their pros and 
 Alternatively if you are proficient in [selenium](https://github.com/SeleniumHQ/selenium) and have found a way to automate this yourself, that's likely the best case scenario for ongoing maintenance. I'm not sure how realistic that is, or how much of a pet that type of project would turn into, but I think it could be worth exploring just for the learning experience alone.
 
 
+## Open-source automation
+
+[f*ck_data_brokers](https://databrokers.dev/) is a free, MIT-licensed Python CLI and local MCP server for people who want to automate much of the request workflow without giving a removal service custody of their profile. It drafts, sends, and tracks opt-out or deletion requests from the user's computer, reads broker replies, and prepares follow-ups. The [source code is public on GitHub](https://github.com/gary23w/f-ck_data_brokers).
+
+It does not scan broker sites for existing listings or independently verify that a broker deleted anything. Review the recipients before sending: a request includes selected identifying details, so contacting a broker that did not already hold them can disclose those details to it.
+
+
 ## DIY
 
 An individual can reasonably achieve this in a month or two, doing 1 a day or set aside an hour a week to do 5-10 at a time. This gives you direct insight into what's out there, how these companies work, and how to assess your own footprint. It's also free, but it will cost you in time. Despite that, it is the most effective option.
