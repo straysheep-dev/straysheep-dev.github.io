@@ -109,9 +109,9 @@ Pin all currently installed packages:
 sudo apt-mark hold packer terraform vault consul nomad
 ```
 
-!!! example "Package Signing Key Compromise"
+!!! example "Package Signing Key Compromise Scenario"
 
-    On December 5th 2026, malicious activity was observed in Hashicorp's CI systems. Signing keys, among other credentials, were stolen. Pinning Linux packages and any plugins / dependencies was necessary while the incident was reviewed (particularly for auto-patching systems). For example, an adversary with said keys could push malicious installer files (which execute as root) or binaries when installed on Linux systems.
+    On December 5th 2026, malicious activity was observed in Hashicorp's CI systems. Signing keys, among other credentials, were assumed to be stolen (it was later determined they were not). Pinning Linux packages and any plugins / dependencies was necessary while the incident was reviewed (particularly for auto-patching systems). For example, an adversary with said keys could push malicious installer files (which execute as root) or binaries when installed on Linux systems.
 
     - [hcsec-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-8-2026/78844)
     - [aikido IoCs](https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk)
@@ -259,6 +259,139 @@ sudo apt-mark unhold tailscale wazuh-agent
 systemctl --failed
 systemctl status
 ```
+
+---
+
+
+### dnf
+
+!!! note "What's in this section?"
+
+    These apply to Fedora, RHEL, Rocky, Alma, and other RPM-based systems. `dnf` is `dnf4` on older releases and `dnf5` on newer ones (Fedora 41 and later), the commands below work on both unless noted.
+
+**Essential Maintenance**
+
+```bash
+sudo dnf upgrade --refresh -y
+sudo dnf autoremove -y
+sudo dnf clean all
+sudo dnf needs-restarting -r    # Exit 1 means a reboot is required
+```
+
+!!! info "Dnf Options"
+
+    `--refresh` forces the repo metadata to expire, so you're not upgrading from a stale cache.
+
+    Unlike apt, rpm never prompts about modified config files during an upgrade. It keeps your file and writes the package's version next to it as `.rpmnew` (or saves the old one as `.rpmsave`). Review these after upgrading:
+
+    ```bash
+    sudo find /etc -name '*.rpmnew' -o -name '*.rpmsave'
+    ```
+
+    - <https://dnf.readthedocs.io/en/latest/command_ref.html>
+    - <https://dnf5.readthedocs.io/en/latest/>
+
+**Package Review Commands**
+
+```bash
+dnf repoquery --userinstalled         # Lists all packages YOU installed
+dnf list --installed                  # Lists all installed packages
+dnf info <pkg>                        # Show all information about a package
+dnf repoquery --requires <pkg>        # Lists all dependencies of a package
+dnf repoquery --installed --whatrequires <pkg>  # Lists what installed package(s) depend on this one
+dnf provides <path>                   # Search repos for the package providing a file
+
+rpm -qf <path>   # Which installed package owns this file
+rpm -qi <pkg>    # Report status of specified package
+rpm -ql <pkg>    # List files installed to your system from package-name
+rpm -V <pkg>     # Verify installed files against the rpm database (detect changes)
+
+dnf history                # List transactions
+dnf history info <id>      # Show what a transaction changed
+dnf history undo <id>      # Roll back a transaction
+```
+
+You can also examine what an rpm package will do when you install it (the install scripts and files) with:
+
+```bash
+# Credit to claude-sonnet-5-5 for suggesting this.
+dnf download audit
+rpm -K audit-*.rpm              # Check the signature and digests
+rpm -qp --scripts audit-*.rpm   # Review install scripting, these run as *root*.
+rpm -qpl audit-*.rpm            # Review the files to be installed.
+
+# Optionally unpack it, in its own empty directory
+mkdir root && cd root
+rpm2cpio ../audit-*.rpm | cpio -idm
+```
+
+!!! note "DNF Plugins"
+
+    On `dnf4`, `dnf download` and `dnf versionlock` come from `dnf-plugins-core` and `python3-dnf-plugin-versionlock`. On `dnf5` they are built in or ship with `dnf5-plugins`.
+
+    For example, you'll be prompted with the command to install the missing plugin if you don't have it already:
+
+    ```bash
+    dnf versionlock list
+    No such command: versionlock. Please use /usr/bin/dnf --help
+    It could be a DNF plugin command, try: "dnf install 'dnf-command(versionlock)'"
+
+    # This will resolve the missing plugin.
+    sudo dnf install 'dnf-command(versionlock)'
+    ```
+
+**Package Hold Commands**
+
+Pin currently installed packages:
+
+```bash
+sudo dnf versionlock add packer terraform vault consul nomad
+dnf versionlock list
+
+# Remove the hold
+sudo dnf versionlock delete packer terraform vault consul nomad
+sudo dnf versionlock clear
+```
+
+Remove a third-party repo; the simplest and safest option:
+
+```bash
+ls /etc/yum.repos.d/
+sudo rm /etc/yum.repos.d/hashicorp.repo
+sudo rpm -qa 'gpg-pubkey*'    # Imported signing keys are tracked by rpm
+sudo rpm -e <gpg-pubkey-name> # Remove the key for the repo you removed
+```
+
+**OS Major Version Upgrades**
+
+*Commands provided by Claude Sonnet 5.5*
+
+!!! warning "Not Yet Tested Here"
+
+    These steps follow the upstream docs and have not been run against the systems in these notes. Verify on a test system first.
+
+=== "Fedora"
+
+    [Official instructions](https://docs.fedoraproject.org/en-US/quick-docs/upgrading-fedora-offline/).
+
+    ```bash
+    # Pre-flight.
+    sudo dnf upgrade --refresh -y
+    sudo reboot
+
+    # Download the new release.
+    sudo dnf system-upgrade download --releasever=<N>
+
+    # Reboot into the offline upgrade, requires a console not just SSH.
+    sudo dnf offline reboot         # DNF5 on Fedora 41 or later.
+    sudo dnf system-upgrade reboot  # DNF4 on Fedora 40 and earlier.
+    ```
+
+    The upgrade runs from a minimal boot environment, so you'll need console access, not just SSH.
+
+=== "RHEL / Rocky / Alma"
+
+    In-place major version upgrades may not be supported depending on the OS. Rocky for example is like this. Read the vendor's documentation for the exact versions you are moving between.
 
 ---
 
