@@ -1700,7 +1700,7 @@ The best advice I've heard about note taking is 1) it should work for you, and 2
 	- <https://docs.openmediavault.org/en/stable/installation/index.html>
 
 
-## :material-server-network: Hypervisors
+## :material-server-network: Virtualization
 
 ??? example "Proxmox"
 
@@ -1786,6 +1786,15 @@ The best advice I've heard about note taking is 1) it should work for you, and 2
 	- <https://www.ovirt.org/>
 	- <https://github.com/oVirt>
 
+??? example "Waydroid"
+
+	A container-based approach to boot a full Android system on regular GNU/Linux systems running Wayland based desktop environments.
+
+	Discovered via [pasadoorian/waydroid-mitm-lab](https://github.com/pasadoorian/waydroid-mitm-lab).
+
+	- <https://waydro.id/>
+	- <https://docs.waydro.id/>
+	- <https://github.com/waydroid/waydroid>
 
 ## :octicons-beaker-16: Labs & Simulations
 
