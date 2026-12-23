@@ -3016,7 +3016,7 @@ The best advice I've heard about note taking is 1) it should work for you, and 2
 
 	- [HashiCorp public keys](https://www.hashicorp.com/trust/security) `C874 011F 0AB4 0511 0D02 1055 3436 5D94 72D7 468F`
 	- [HashiCorp public keys on keybase.io](https://keybase.io/hashicorp) `C874 011F 0AB4 0511 0D02 1055 3436 5D94 72D7 468F`
-	- [HashiCorp apt gpg key](https://apt.releases.hashicorp.com/gpg) ~~`D55C 0D1A C78A 8D81 26CB 631C FC9C A96A CA02 6560`~~ [hcsec-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-8-2026/78844), [aikido IoCs](https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk)
+	- [HashiCorp apt gpg key](https://apt.releases.hashicorp.com/gpg) `D55C 0D1A C78A 8D81 26CB 631C FC9C A96A CA02 6560`
 	- [How to Verify a Hashicorp Binary](https://developer.hashicorp.com/well-architected-framework/operational-excellence/verify-hashicorp-binary)
 
 ??? example "Packer"
