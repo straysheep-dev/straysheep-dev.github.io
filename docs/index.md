@@ -157,6 +157,14 @@ https://developer.mozilla.org/en-US/docs/Web/CSS/display
 
         [:octicons-arrow-right-24: Go to repo :material-github:](https://github.com/straysheep-dev/terminal-configs)
 
+    - :octicons-tools-16:{ .lg .middle } __Tool Configs__
+
+        ---
+
+        Platform-agnostic tool configuration files. Includes Titus and YARA rules, Semgrep configuration files, and more.
+
+        [:octicons-arrow-right-24: Go to repo :material-github:](https://github.com/straysheep-dev/tool-configs)
+
     </div>
 
 === "Certifications"
