@@ -58,6 +58,7 @@ This section consolidates security information and considerations for KVM-based 
 
 - Hypervisor escapes
 - Reproducible proof-of-concept exploits
+- [CVE-2026-137688](https://gitlab.com/qemu-project/qemu/-/work_items/4940): QEMU vhost-net UAF guest escape (root on Proxmox, confined by AppArmor / SELinux on desktop distros)
 
 !!! warning "TODO"
 
@@ -71,6 +72,7 @@ This section consolidates security information and considerations for KVM-based 
     - Use virtio-* devices wherever possible
     - Avoid legacy device emulation
     - [checksec](https://pkg.kali.org/pkg/checksec)
+    - [`<driver name="qemu"/>`](https://libvirt.org/formatdomain.html#setting-nic-driver-specific-options) optimized kernel (`vhost`) backend vs slower userspace (`qemu`) backend
 - Specific configuration (virt-manager, Proxmox)
 - Kernel hardening measures (KVM, MAC/DAC)
     - iommu, seccomp
