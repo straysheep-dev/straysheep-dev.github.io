@@ -2372,46 +2372,32 @@ The best advice I've heard about note taking is 1) it should work for you, and 2
 
 ??? example "Syncing Upstream Changes"
 
-	If you maintain a fork of a project simply to have a copy you control and don't actually contribute changes back to that project, this is all you need
+	If you maintain a fork of a project simply to have a copy you control and don't actually contribute changes back to that project, this is all you need.
 
 	```bash
-	# Sync branches: mirror under mirror/* so they can't collide with your own branches.
-	# The side-effect is all branches are prefixed with `mirror/`. This does not affect tags.
-	git fetch upstream '+refs/heads/*:refs/heads/mirror/*'
-	git push --prune origin '+refs/heads/mirror/*:refs/heads/mirror/*'
+	# Clone your forked copy (if you don't have a local copy).
+	cd ~/src
+	git clone git@github.com:straysheep-dev/wazuh-ansible.git
+	cd ~/src/wazuh-ansible
+	git remote add upstream https://github.com/wazuh/wazuh-ansible.git
 
-	# Sync tags; if you're only syncing tags you do not need a new namespace.
-	git fetch upstream --tags && git push origin --tags
+	# Copy upstream's release tags to your fork.
+	git fetch upstream --tags
+	git push origin --tags
+
+	# Branch from the release tag you want. Test it before pushing.
+	git switch -c straysheep-dev/<tag> <tag>
+	git push -u origin straysheep-dev/<tag>
+
+	# Point the ansible-configs submodule at your branch and move it there.
+	cd ~/src/ansible-configs
+	git submodule set-branch --branch straysheep-dev/<tag> wazuh
+	git submodule update --init --remote wazuh
+	git add .gitmodules wazuh
+	git commit -S -m "Pin wazuh-ansible to <tag>"
 	```
 
-	Both examples above can be done via GitHub actions. Alternatively, you can set your default branch to a `devops` branch (if the upstream doesn't use that string as a branch) to stay out of the way of `main`/`master` branches. This allows you to automate with `.github/workflows/*` from a dedicated branch without the main branches you're syncing from complaining about a mismatched commit history.
-
-	Example GitHub actions workflow to sync just tags:
-
-	```yaml
-	name: Sync Upstream Tags
-	on:
-	schedule:
-		- cron: '0 0 * * 1'
-	workflow_dispatch: {}  # This allows us to manually run the flow on-demand
-
-	permissions: {}  # Deny everything by default, grant per job
-
-	jobs:
-	sync:
-		runs-on: ubuntu-latest
-		permissions:
-		contents: write
-		steps:
-		- uses: actions/checkout@v7.0.1   # We could pin by SHA instead, dependabot will keep this updated
-			with:
-			fetch-depth: 0
-		- name: Mirror Upstream Tags
-			env:
-			UPSTREAM: https://github.com/wazuh/wazuh-ansible.git
-			run: git fetch "$UPSTREAM" --tags && git push origin --tags
-
-	```
+	A sweeping `git submodule update --remote` will always follow the `straysheep-dev/<tag>` branch instead of an untested `main`.
 
 ??? example "Dependency Maintenance"
 
