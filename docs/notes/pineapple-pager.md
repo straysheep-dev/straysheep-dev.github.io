@@ -16,29 +16,95 @@ categories:
   - networking
   - home-lab
   - administration
+  - wardriving
 ---
 
 # :material-fruit-pineapple: Pineapple Pager
 
-
 ## Overview
 
-- [Hak5 Pager Documentation](https://docs.hak5.org/wifi-pineapple-pager/wifi-pineapple-pager-by-hak5/)
+This is a mobile wireless security device supporting WiFi (2.4,5,6GHz) and Bluetooth (BT/LE), along with local network capabilities.
 
-TODO
+Alerts allow you to use this defensively to observe attacks over the air. Hardware modules connected via USB extend the capabilities available based on what the OS supports. Many recon and testing actions that can be performed with only two radios are supported, with [custom payloads developed by the community](https://github.com/hak5/wifipineapplepager-payloads) extending capabilities over time. **This device excels at wardriving with a GPS module attached**. The only downside is the battery life, at roughly 2-3 hours of runtime on average. Plan to keep this wired or bring a battery pack.
 
+- [Store Page](https://shop.hak5.org/products/pager)
+- [Documentation](https://documentation.hak5.org/wifi-pineapple-pager)
+- [Pager Kernel](https://github.com/hak5/wifipineapplepager-kernel)
+- [Pager Monorepo](https://github.com/hak5/wifipineapplepager)
+    - [Themes](https://github.com/hak5/wifipineapplepager-themes)
+    - [Payloads](https://github.com/hak5/wifipineapplepager-payloads)
+    - [Ringtones](https://github.com/hak5/wifipineapplepager-ringtones)
+
+!!! note "Pager + FlipperZero"
+
+    The pager complements, rather than replaces, a FlipperZero.
+
+*These details were pulled directly from the store page for quick reference.*
+
+=== "Connectivity"
+
+    - **Primary WiFi**: Dual PHY 2T2R 802.11a/b/g/n/ac/ax
+    - **Secondary WiFi**: Single PHY 2T2R 802.11b/g/n
+    - **Bluetooth**: Bluetooth 5.2, Bluetooth 4.2 Low Energy
+    - **Ethernet**: Integrated USB-C Ethernet adapter
+    - **Bands**: 2.4 GHz, 5 GHz, 6 GHz
+
+=== "Compute"
+
+    - **CPU**: 580 MHz MIPS 24K SoC
+    - **Memory**:
+        - 4 GB EMMC
+        - 64 MB SPI
+        - 256 MB DDR2 RAM
+    - **Expansion**: USB 2.0 Host
+
+---
+
+## Modules
+
+[Hak5 Store Page](https://shop.hak5.org/collections/pager-mods)
+
+| **Module** | **Notes** |
+| --- | --- |
+| **GPS Pro Mod** | Best connectivity, USB-C power pass-thru, may not fit in pockets. |
+| **GPS Mod MK2** | Adds USB-C power pass-thru. |
+| **GPS Mod MK1** | No power pass-thru, bring a USB elbow connector or cable so the USB-C port is available |
+| **Mesh Mod** | No power pass-thru, bring a USB elbow connector or cable so the USB-C port is available |
+| **Ethernet Mod** | No power pass-thru, bring a USB elbow connector or cable so the USB-C port is available |
+
+---
 
 ## Usage
 
-This is OpenWrt under the hood. With CLI access over SSH or the Virtual Pager web UI, you can easily use a keyboard for things you'd be manually typing using the pager buttons.
+You're primarily using the pager one of three ways: via the display + buttons, the web UI, or over SSH + scripting.
 
+### Essentials
 
-### General
+- PIN: Set a pin, this partially protects physical access to the OS (earlier firmware versions didn't require it on reboot).
+- Set the root password for SSH and web UI access.
+- Configure client-mode and management-mode, turn them off when you don't need them.
+    - When the pager is a client of a network, normal traffic is NAT'd outbound from the management network.
+    - Recon **still works** even with client + management modes enabled at the same time.
+- Configure recon settings like [WiGLE mode](https://documentation.hak5.org/wifi-pineapple-pager/gps#wigle-and-wardriving), 6GHz support, and adjust the BT/LE recon settings as needed.
+- Connecting a mouse or keyboard gives you limited control of the UI on the display only (no shell pass-thru).
+
+### Web UI
+
+!!! tip "New Web UI"
+
+    As of firmware version `v2.X.X` the web UI is incredibly rich. Plan to use this from a nearby laptop or phone if carrying the pager with you.
+
+### OS Commands & Scripting
+
+- [**WiFi Pineapple Pager Commands**](https://documentation.hak5.org/wifi-pineapple-pager/alert) are general system commands useful for scripting.
+- [**WiFi Pineapple Commands**](https://documentation.hak5.org/wifi-pineapple-pager/wifi-pineapple-commands) control some of the built-in recon tools.
+
+The OS is OpenWrt under the hood. With CLI access over SSH or the Virtual Pager web UI, you can easily use a keyboard for things you'd be manually typing using the pager buttons.
 
 - [OpenWrt](./openwrt.md)
 - [OpenWrt Configuration Files](https://github.com/straysheep-dev/linux-configs/tree/main/openwrt)
 
-!!! tip "Configure Client-mode Wi-Fi"
+!!! tip "Configure WiFi client-mode with a Keyboard"
 
     Instead of typing the SSID and passphrase using the pager buttons, you can do this over SSH.
 
@@ -48,7 +114,11 @@ This is OpenWrt under the hood. With CLI access over SSH or the Virtual Pager we
     wifi reload
     ```
 
-!!! warning "53/tcp+udp Open on 'WAN'"
+### Firewall
+
+The OS firewall has [its own documentation](https://documentation.hak5.org/wifi-pineapple-pager/connecting-to-the-wifi-pineapple-pager/firewall) to reference.
+
+!!! tip "53/tcp+udp Open on 'WAN'"
 
     The Pager seems to leave port 53 open on the 'WAN' (public, connecting) interface to networks when in client mode. It also answers DNS queries made to this interface. This is curious, and could be fixed with an additional firewall rule block targeting the `option mark 0x4` interface group.
 
@@ -74,27 +144,68 @@ This is OpenWrt under the hood. With CLI access over SSH or the Virtual Pager we
     fw4 reload
     ```
 
-### Built-in Tools
+### PineAP
 
-This section covers the built-in pentesting tools that ship with the Pineapple Pager.
+[PineAP Documentation](https://documentation.hak5.org/wifi-pineapple-pager/pineap)
 
-TODO
+PineAP handles all recon, open network and evil twin attacks. The key to using this system is [filtering (scoping) your targets](https://documentation.hak5.org/wifi-pineapple-pager/pineap#filters). If you understand this, everything falls into place with how the pager's built-in tools work.
+
+!!! note "PineAP vs Everything Else"
+
+    The primary tool to use on the pager is the PineAP. This handles everything (as of the time of writing in early 2026).
+
+    [Recon Mode](https://documentation.hak5.org/wifi-pineapple-pager/recon) (your recon.db accumulates and persists over time, but each reboot restarts the live data in the UI)
+
+    There's no `pineapd --help` output, but using `ps w` over an SSH connection to observe the commands passed to `pineapd` can help you see how it works.
+
+    Tools like the aircrack-ng suite, bettercap, and mdk4 aren't available yet. Other tools like eaphammer and the various relay tools for WPA-MGT may not be able to work on the pager, but will be reviewed over time.
 
 
-## Payloads
+### Wardriving
 
-- [Hak5 Pager Payload Development](https://docs.hak5.org/wifi-pineapple-pager/payloads/introduction-to-payloads/)
+*This is what this device was made for. Ditch the laptop and bring the pager with [NetRider](#netrider).*
 
-TODO
+Use the Pro GPS module, the MK2 GPS module, or the MK1 with a USB elbow adapter (you likely have one already if you own any Alfa USB adapters). Bring a power source or backup battery if you'll be out for more than 2 hours.
 
+!!! tip "GPSd Baud Rate"
 
-## Third-party Packages
+    *The system no longer uses GPSd, it's now a native system service, and you no longer need to set the baud rate.*
+
+    For the GPS Mod MK1, the baud rate required was `9600`.
+
+!!! tip "WiGLE Mode"
+
+    - [WiFi Pineapple Command/WIGLE](https://documentation.hak5.org/wifi-pineapple-pager/wifi-pineapple-commands/wigle)
+    - If WiGLE mode is on and you have a GPS lock, CSVs are written to `/root/loot/wigle/*`
+
+[This post by Th4ntis](https://th4ntis.com/guide/2026/02/22/Pineapple-Pager-Wardriving.html) is the recommended way to war-walk indoors, by using [mobile2gps](https://github.com/hak5/wifipineapplepager-payloads/tree/master/library/user/general/mobile2gps). Your GPS module may take a while to get a lock, and may not work indoors otherwise. This payload leverages your phone's information. It does this using JavaScript, so your phone must remain on and open for this to work. A side-effect of this is your phone won't route regular traffic outbound after connecting this way, so general internet connectivity breaks. There's likely a way to fix this by adjusting the pager's DHCP settings, but this will need to be reviewed.
+
+---
+
+## Payloads & Themes
+
+[Payloads](https://github.com/hak5/wifipineapplepager-payloads) are community maintained tools and applications that extend the functionality of the pager. Many are effectively official, Hak5 maintains and reviews the repo.
+
+[Pager Themes](https://github.com/hak5/wifipineapplepager-themes) as of firmware `v2.X.X` are easier than ever to create. This is under review.
+
+### NetRider
+
+[NetRider](https://github.com/hak5/wifipineapplepager-payloads/tree/master/library/user/reconnaissance/NetRider) is for live wardriving with a GPS module, showing your location and discovered devices on a map in real-time.
+
+- Yes, it's as smooth and as cool as the examples look.
+- Gives you more controls over WiGLE captures on-device without the web UI or SSH.
+- Connect to WiFi as a client and cache map space ahead of a drive.
+- You cannot PIN lock the pager when in this mode, it takes over the display UI.
+
+---
+
+## External Packages
 
 The Hak5 docs cover where and how you can and should install packages, via `opkg` or otherwise.
 
-- [Pager: External Packages](https://docs.hak5.org/wifi-pineapple-pager/device/external-packages/)
+- [Pager: External Packages](https://documentation.hak5.org/wifi-pineapple-pager/external-packages)
 
-The key is `/root` persists on a 4GB MMC storage partition. You can even point `opkg` to install there with `-d mmc`.
+The key is `/root` persists on a 4 GB EMMC storage partition. You can even point `opkg` to install there with `-d mmc`.
 
 ```bash
 opkg update
@@ -102,7 +213,7 @@ opkg install -d mmc python3
 ```
 
 
-### Installing Tailscale
+### Tailscale
 
 There are a few ways to do this. This section aims to pull various options together to make choosing how you want to achieve this as simple as possible.
 
@@ -247,7 +358,7 @@ To persist and configure Tailscale as a real service, we can create `tailscale.c
         option fw_mode 'nftables'
     ```
 
-Finally, allowing management via Tailscale in the [firewall rules](https://docs.hak5.org/wifi-pineapple-pager/connecting/firewall/) will tie everything together.
+Finally, allowing management via Tailscale in the [firewall rules](https://documentation.hak5.org/wifi-pineapple-pager/connecting-to-the-wifi-pineapple-pager/firewall) will tie everything together.
 
 === "/etc/firewall.d/admin"
 
@@ -291,7 +402,7 @@ Finally, allowing management via Tailscale in the [firewall rules](https://docs.
 
     Add these two blocks just above the `Reject-Admin` / `Reject-SSH` blocks. You don't need to edit the "wan" zone because this is tied together using the option mark of `0x5` just like the USB-C and management network blocks.
 
-    Do not include a `hak5ver` line, this is [an internal versioning option for the Pager](https://docs.hak5.org/wifi-pineapple-pager/connecting/firewall/#turning-off-the-firewall) that we can safely leave out.
+    Do not include a `hak5ver` line, this is [an internal versioning option for the Pager](https://documentation.hak5.org/wifi-pineapple-pager/connecting-to-the-wifi-pineapple-pager/firewall#turning-off-the-firewall) that we can safely leave out.
 
     ```conf
     config rule
@@ -335,7 +446,7 @@ Once all of these steps are done you can either `ssh` or browse to your pager us
 
 !!! example "Cross Compiling in Go"
 
-    Three environment variables allow you to easily cross-compile in go: `GOOS`, `GOARCH`, and `CG0_ENABLED`. Unique to mips is the `GOMIPS` env variable, allowing us to specify either `softfloat` or `hardfloat`.
+    Three environment variables allow you to easily cross-compile in go: `GOOS`, `GOARCH`, and `CGO_ENABLED`. Unique to mips is the `GOMIPS` env variable, allowing us to specify either `softfloat` or `hardfloat`.
 
     See the [go environment variable options here when building go from source](https://go.dev/doc/install/source#environment), for reference (we don't need to build go itself from source). `go tool dist list` enumerates all valid OS/ARCH combos you can pass to go for cross-compiling.
 
