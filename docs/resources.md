@@ -4257,20 +4257,48 @@ This includes general network information as well as network-focused tools.
 	- [Installation](https://www.bettercap.org/project/installation/)
 	- [Usage](https://www.bettercap.org/usage/interactive_session/) (The module examples show some great recon one-line commands using `ticker`)
 
+	**New Wireless Stack**
+
+	Bettercap [appears to use the same method as wifit3](https://github.com/bettercap/bettercap/commit/12a949c12024a95e20849f3f40f8d69dd29275ff) to bypass the OS wireless stack for fewer kernel driver dependencies.
+
+	---
+
+	**Remote Usage & Deployment**
+
 	Bettercap has precompiled release files for macOS, Linux, and Windows. It's also very easy to build from source which is necessary on Raspberry Pi if you aren't running Kali Linux. There's both, web and CLI interfaces to use which are rich and easy to navigate.
 
 	See [linux-configs/ubuntu/install-rf-tools.sh]() for the setup steps in bash.
 
 	:lucide-list-todo: TODO: Ansible role to build this.
 
-	---
-
-	**Remote Usage & Deployment**
-
 	- Raspberry Pi 5 + NVME HAT
 	- [Install `bettercap` as a systemd service](https://github.com/bettercap/bettercap/blob/master/bettercap.service), to launch the web UI on boot
 	- Tailscale for remote access
 	- Control the bettercap node from a browser, SSH, or your phone
+
+??? danger "wifit2"
+
+	Targets and automates WiFi attacks against non-MGT networks. Can also de-cloak targets, a good point of reference on how to execute these attacks.
+
+	> Wifite is designed to use all known methods for retrieving the password of a wireless access point (router). These methods include:
+	>
+	>     - WPS: The Offline Pixie-Dust attack
+	>     - WPS: The Online Brute-Force PIN attack
+	>     - WPA: The WPA Handshake Capture + offline crack.
+	>     - WPA: The PMKID Hash Capture + offline crack.
+	>     - WEP: Various known attacks against WEP, including fragmentation, chop-chop, aireplay, etc.
+	>
+	> Run wifite, select your targets, and Wifite will automatically start trying to capture or crack the password.
+
+	- <https://github.com/derv82/wifite2>
+
+??? danger "wifit3"
+
+	> - Cross-Platform: Runs identically on Linux, macOS, and Windows.
+	> - Wireless Driver Heaven: Built-in wireless stack avoids kernel driver versioning hell and Windows' NDIS.
+	> - Zero Runtime Dependencies: No aircrack-ng or reaver, just pure Python with PyUSB & Textual libraries.
+
+	- <https://github.com/derv82/wifit3>
 
 ??? question "USB-WiFi Guide"
 
